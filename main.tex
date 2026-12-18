@@ -1,0 +1,1513 @@
+% Compile with pdfLaTeX until references stabilize. No external files required.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=29mm,top=27mm,bottom=29mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage{microtype,booktabs,fancyhdr,xcolor}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[pdfencoding=auto,psdextra]{hyperref}
+\definecolor{ink}{HTML}{123A54}
+\definecolor{teal}{HTML}{006D69}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
+  pdftitle={Stability and sharp rounding for the Max-Cut relaxation on triangle-free graphs},
+  pdfauthor={Keren Wang and GPT-6.3 Astra},pdfsubject={Extremal graph theory and semidefinite programming}}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Keren Wang \enspace $\cdot$ \enspace GPT-6.3 Astra}
+\fancyhead[R]{\small\textit{Max-Cut on triangle-free graphs}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.035}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{inputthm}[theorem]{Trace inequality}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\V}{\mathcal V}
+\newcommand{\C}{\mathcal C}
+\newcommand{\e}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\distH}{\Delta_H}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\ran}{ran}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{ink}\LARGE\bfseries Stability and sharp rounding for the\\[3pt]
+Max-Cut relaxation on triangle-free graphs\par}
+\vspace{10pt}
+{\large Keren Wang\qquad GPT-6.3 Astra\,{\small (AI system)}\par}
+\vspace{3pt}
+{\small Preprint \qquad 18 December 2026\par}
+\end{center}
+\vspace{2pt}
+\begin{abstract}
+For a triangle-free graph on $n$ vertices, let $D$ be the minimum
+number of edges whose deletion makes the graph bipartite, divided by
+$n^2$. Let $S$ be the relaxed cost in the standard Max-Cut semidefinite
+program. We determine the upper boundary of $(S,D)$ near the largest
+possible $S$, namely
+$a=7/200$. As $\delta\downarrow0$,
+\[
+       \sup_{S\ge a-\delta}D
+         =a+\frac7{33}\delta+\frac{179200}{1881}\delta^2
+                    +\Theta(\delta^{5/2}).
+\]
+In the vertex-weighted setting the supremum is attained. We identify
+the unique extremizers up to splitting vertices. They are reweightings
+of the Higman--Sims graph with three weights, one for a distinguished
+vertex, one for its neighbors and one for all remaining vertices.
+The distinguished vertex loses the most mass. We also prove that $a-S$ is
+comparable to the minimum sum of adjacency error and squared part-mass
+error over all Higman--Sims partitions. The proof uses the trace
+inequality of Cai, Chen and Zhang, a rigidity argument for graph
+limits and an analytic family of feasible semidefinite solutions.
+\end{abstract}
+
+\section{Two costs of making a graph bipartite}\label{sec:intro}
+
+A cut assigns one of two signs to each vertex. Deleting the edges whose
+ends receive the same sign leaves a bipartite graph. Allowing a unit
+vector at each vertex gives the standard semidefinite relaxation of
+Max-Cut~\cite{GW}. How much can the two minimum deletion costs differ
+when the relaxed cost is close to its largest possible value?
+
+Let $G$ be a finite simple graph with adjacency matrix $A$. Give its
+vertices probability weights $w_x$ and discard any vertex of weight zero.
+The price of the edge $xy$ is $w_xw_y$. With each edge counted once, put
+\begin{align}
+ D(G,w)&=\min_{s_x\in\{-1,1\}}
+       \sum_{\{x,y\}\in E(G)} w_xw_y\,\frac{1+s_xs_y}{2},\notag\\
+ S(G,w)&=\min_{\norm{u_x}=1}
+       \sum_{\{x,y\}\in E(G)} w_xw_y\,\frac{1+\ip{u_x}{u_y}}{2}.
+       \label{eq:costs}
+\end{align}
+The vectors are real and may have arbitrary dimension. Their Gram
+matrix belongs to the compact set of positive semidefinite matrices
+with diagonal one, so the minimum is attained. We always have $S\le D$.
+For uniform weights, $n^2D$ is the minimum number of deletions.
+
+In a \emph{blow-up}, each vertex is split into independent copies with
+identical neighbors and unchanged total weight. Both minima are
+preserved. One direction follows by copying each assignment. Conversely,
+sample one representative per class independently, proportionally to
+weight. Its expected cost on the original graph equals the blow-up cost.
+In particular, clearing denominators realizes rational weights by
+uniform weights.
+
+Write $H$ for the Higman--Sims graph and $B$ for its adjacency matrix.
+It has 100 vertices, degree 22, no triangles and six common neighbors
+for every two distinct nonadjacent vertices. For any assignment
+$\phi:V(G)\to V(H)$ let $p_i=\sum_{\phi(x)=i}w_x$ and define
+\begin{equation}\label{eq:delta}
+ \distH(G,w)=\min_\phi
+ \left\{\sum_{i=1}^{100}(p_i-1/100)^2+
+ \sum_{x,y}w_xw_y\left|A_{xy}-B_{\phi(x)\phi(y)}\right|\right\}.
+\end{equation}
+The second sum counts \emph{ordered} errors. Thus an erroneous pair of
+distinct vertices contributes twice its price. We allow empty parts.
+
+\begin{theorem}[Stability and sharp rounding]\label{thm:main}
+Let $G$ be triangle-free and $w$ a probability vector on its vertices.
+For $a=7/200$ one has $S(G,w)\le a$. There is an absolute $c>0$ such that
+\begin{equation}\label{eq:stability}
+                 c\distH(G,w)\le a-S(G,w)\le 4\distH(G,w).
+\end{equation}
+In particular, $S=a$ holds exactly for blow-ups of $H$ with all 100
+parts of weight $1/100$. In that case $D=a$.
+
+Let $\mathcal D(\delta)$ be the supremum of $D$ over all finite weighted
+triangle-free graphs with $S\ge a-\delta$. For all sufficiently small
+$\delta>0$ the supremum is attained and
+\begin{equation}\label{eq:round}
+  \mathcal D(\delta)=a+\frac7{33}\delta+
+           \frac{179200}{1881}\delta^2+c_*\delta^{5/2}+O(\delta^3)
+           \qquad(c_*>0).
+\end{equation}
+The supremum is unchanged if only uniform weights are allowed.
+\end{theorem}
+
+For a fixed graph with $\delta=a-S$ the theorem gives
+$D-S\le(40/33)\delta+O(\delta^2)$. The bound concerns the existence
+of a cut. The proof uses compactness and gives no numerical threshold
+for the asymptotic estimate.
+
+There is an exact description of the boundary behind~\eqref{eq:round}.
+Fix a vertex $x$ of $H$. List its three distance classes in the order
+$\{x\}$, $N=N_H(x)$ and $R=V(H)\setminus(\{x\}\cup N)$.
+Define vectors $\alpha,\beta$ constant on these classes by their
+\emph{per-vertex} values
+\[
+      \alpha=\tfrac1{100}(77,7,-3),\qquad
+      \beta=\tfrac1{100}(22,-8,2).
+\]
+Write $\one$ for the all-ones vector and put
+\begin{equation}\label{eq:family}
+ p(t,y)=\frac{\one}{100}
+     -t\sqrt{1+\tfrac87 y^2t^2}\,\alpha +y t^2\beta .
+\end{equation}
+
+\begin{theorem}[Extremizers on the boundary]\label{thm:arc}
+For all sufficiently small $t>0$, among finite weighted triangle-free
+graphs satisfying $D\ge a+(49/200)t^2$, the largest $S$ is attained
+precisely by the blow-ups of $H$ with part masses $p(t,y(t))$,
+up to isomorphism. Here $y(t)$ is real analytic at zero with
+$y(0)=924/95$. These graphs have $D=a+(49/200)t^2$.
+\end{theorem}
+
+Section~\ref{sec:branch} specifies $y(t)$ by two scalar stationary
+equations. The minus sign in~\eqref{eq:family} is essential. The
+opposite perturbation has the same performance through degree four
+in $t$, but gives a smaller vector optimum at degree five.
+
+\paragraph{Relation to the deletion problem.}
+Erd\H{o}s asked whether $D\le1/25$ for every triangle-free graph with
+uniform weights~\cite{BCL}. Theorem~\ref{thm:main} gives a strict
+inequality for all sufficiently small $\delta$. The two extremal
+questions differ even on familiar graphs. A balanced blow-up of a
+pentagon has $D=1/25$, since a cut must miss at least one of the five
+edges on the quotient. Taking successive vectors at angles $4\pi/5$
+apart gives $S\le(1-\cos(\pi/5))/10<0.020$. Thus the theorem leaves the
+general deletion question open.
+
+\paragraph{Prior work and approach.}
+Cai, Chen and Zhang~\cite{CCZ} proved the sharp $7n/50$ bound on the
+least signless Laplacian eigenvalue of a triangle-free graph, conjectured
+in~\cite{BCLNV}. Their revised manuscript~\cite{CCZrev} also identifies
+all finite equality cases. The example of $H$ and its balanced blow-ups
+already appears in~\cite{dLNO}. In a separate preprint~\cite{CCZadj}
+they prove the same bound for the sum of the extreme adjacency
+eigenvalues, with the same equality cases. We give stability
+consequences for both parameters in Section~\ref{sec:spec}.
+
+Pongr\'acz~\cite[Theorem~2.3]{Pongracz} showed that, on a fixed graph,
+maximizing $4S$ over the vertex weights gives the same value as
+maximizing the weighted least signless Laplacian eigenvalue. Together
+with~\cite{CCZ} and rational approximation this already gives $S\le a$.
+We need control \emph{before} the weights have been optimized.
+Section~\ref{sec:var} bounds the variance of the local costs by the
+deficit. This permits passage to a graph limit in
+Section~\ref{sec:rigid}, where two of the five test columns
+of~\cite{CCZ} force the limiting graph to be a balanced blow-up of $H$.
+
+The remaining problem is local. In Sections~\ref{sec:hs} and
+\ref{sec:clean} we compare the two costs on a nearly balanced partition
+and deal separately with vertices whose adjacencies deviate substantially
+from the template. In a particular eigenspace a perturbation of the
+part masses raises the average cost of a cut by $14/11$ times its
+squared length and lowers the vector optimum to leading order by six
+times that length, on the scale of $4D$ and $4S$. The ratio is $7/33$.
+This calculation leaves a full 77-dimensional eigenspace of candidates.
+A fourth-degree inequality in Section~\ref{sec:sharp} singles out the
+rooted perturbations. We distinguish their two signs and then transfer
+the resulting boundary to arbitrary triangle-free graphs.
+
+\section{A quantitative reweighting inequality}\label{sec:var}
+
+For the proof it is convenient to work with ordered sums. Put
+\[
+ \V=4S,\qquad \C=4D,\qquad \gamma=4a=\frac7{50},
+       \qquad \e=\gamma-\V=4\delta.
+\]
+Thus $\V$ is the minimum of
+$\sum_{x,y}w_xw_y A_{xy}(1+\ip{u_x}{u_y})$.
+Let $T f=A\diag(w)f$, $d=T\one$, and $Q=\diag(d)+T$.
+Both operators are self-adjoint for
+$\ip{f}{g}_w=\sum_x w_x f_xg_x$. In particular,
+\begin{equation}\label{eq:form}
+ \ip{f}{Qf}_w=\frac12\sum_{x,y} w_xw_y A_{xy}(f_x+f_y)^2.
+\end{equation}
+Summing this identity over the coordinates of any unit-vector assignment
+shows that $q=\lambda_{\min}(Q)\le\V$. With uniform weights $Q$ is the
+usual signless Laplacian divided by the order of the graph.
+
+\begin{lemma}\label{lem:var}
+On any finite graph, choose an optimal vector assignment for $\V(G,w)$,
+and set
+\[
+       h_x=\sum_y w_y A_{xy}(1+\ip{u_x}{u_y}).
+\]
+Then $0\le h_x\le d_x$, $\E_w h=\V$ and $Q\succeq\diag(h)$.
+For some probability vector $w'$ on the same support,
+\begin{equation}\label{eq:var}
+             \V(G,w')\ge \V(G,w)+\tfrac12\Var_w(h).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+With all other vectors fixed, $u_x$ minimizes its inner product with
+$\sum_y w_y A_{xy}u_y$. This gives $h_x\le d_x$. Nonnegativity and the
+mean identity follow from the definition. For an arbitrary real function
+$f$ and a unit vector $e$ perpendicular to the entire assignment, replace
+$u_x$ by
+\[
+                 (1-t^2 f_x^2)^{1/2}u_x+t f_x e .
+\]
+The coefficient of $t^2$ in the objective is
+$\ip{f}{Tf}_w+\sum_x w_x(d_x-h_x)f_x^2$. It must be nonnegative,
+proving the operator inequality.
+
+For any other probability vector $y$ on the support, apply that inequality
+to the functions $x\mapsto y_x v_{x,j}/w_x$, where $v_{x,j}$ runs over
+the coordinates of unit vectors $v_x$. Summing over $j$ and minimizing
+over the $v_x$ gives
+\begin{equation}\label{eq:minorant}
+        \V(G,y)\ge y^{\mathsf T}Ay-
+              \sum_x(d_x-h_x)\frac{y_x^2}{w_x}.
+\end{equation}
+The right side agrees with $\V(G,w)$ at $y=w$. Put
+$r=h-\V\one$ and $y_x=w_x(1+t r_x)$ for $0\le t\le1/2$.
+These are positive probability weights. The linear term on the right
+of~\eqref{eq:minorant} is $2t\Var_w(h)$. The quadratic coefficient is
+\[
+   \ip{r}{Tr}_w-\sum_x w_x(d_x-h_x)r_x^2\ge -2\Var_w(h),
+\]
+since $2r_xr_y\ge-r_x^2-r_y^2$ and $0\le d_x\le1$. Take $t=1/2$.
+\end{proof}
+
+At a maximum of the continuous function $\V(G,\cdot)$ on the closed
+simplex, delete vertices of weight zero. Lemma~\ref{lem:var} gives
+$h=\V\one$, hence $q\ge\V$. This recovers the identity of
+Pongr\'acz~\cite[Theorem~2.3]{Pongracz}. For a triangle-free graph,
+$q\le\gamma$ for rational weights by applying~\cite[Theorem~1]{CCZ}
+to the blow-up and restricting to functions constant on its parts.
+Approximation on the positive support gives the same inequality for
+real weights, since $Q$ is similar to
+$\diag(d)+\diag(\sqrt w)A\diag(\sqrt w)$. We conclude that
+\begin{equation}\label{eq:nearly}
+ \V\le\gamma,\qquad
+ \Var_w(h)\le2\e,\qquad
+ \ip{f}{(Q-\gamma I)f}_w
+       \ge-(\sqrt{2\e}+\e)\norm{f}_\infty^2 .
+\end{equation}
+The last inequality follows from $Q\succeq\diag(h)$ and Cauchy--Schwarz.
+It holds at the original weights, including when $q$ is small because
+of a single exceptional vertex.
+
+\section{Rigidity of the limit}\label{sec:rigid}
+
+A graphon here is a symmetric measurable function $W:[0,1]^2\to[0,1]$.
+We use Lebesgue probability measure, suppress null sets and write
+$T_W f(x)=\int W(x,y)f(y)\,dy$, $d_W=T_W\one$ and
+$Q_W f=d_W f+T_W f$. A graphon is triangle-free if
+$\int W(x,y)W(y,z)W(z,x)\,dx\,dy\,dz=0$. We call it binary if its
+values are zero and one almost everywhere. A weighted graph defines
+a binary step graphon by giving vertex $x$ a cell of measure $w_x$.
+
+\subsection{The trace input}
+
+We specify the part of the computer-assisted proof in~\cite{CCZ} that
+we use. This is stronger than the statement that the least eigenvalue
+is at most $\gamma$. For a binary graphon $U$ write $T=T_U$, $d=d_U$,
+$Q=Q_U$ and $a_x=U(\cdot,x)$. For an ordered pair $x,y$, put
+$L=a_x-a_y$, $\eta=d(x)-d(y)$ and let $M$ be multiplication by
+$d-(d(x)+d(y))/2$. Define the five functions
+\begin{align*}
+ b_0&=(T-\tfrac1{50}I)L, &
+ b_1&=\eta(a_x+a_y), &
+ b_2&=ML,\\
+ b_3&=(T+\tfrac2{25}I)b_0, &
+ b_4&=Mb_0+\tfrac14\eta^2 L .
+\end{align*}
+Their dependence on $x,y$ is implicit. Form the symmetric matrix
+\begin{equation}\label{eq:test}
+       K_{ij}=\int U(x,y)\ip{b_i}{(Q-\gamma I)b_j}_{L^2}\,dx\,dy,
+                 \qquad 0\le i,j\le4 .
+\end{equation}
+
+\begin{inputthm}[Cai, Chen and Zhang, finite case]\label{in:trace}
+There is a fixed positive definite real symmetric matrix $R$ of order
+five such that $\tr(RK)\le0$ for the equal-cell step graphon of every
+finite triangle-free graph.
+\end{inputthm}
+
+This is the trace assertion proved in~\cite[eqs.~(25)--(30) and
+Lemmas~8--10]{CCZ}, with the inner product normalized to probability
+measure. The finite certificate in that work uses 410 triangle-free
+graphs on eight vertices. Using the integer tables in~\cite{CCZrev},
+we independently regenerated the graph and flag catalogs and verified
+all 410 identities and 1,650 strict diagonal dominance inequalities.
+The program \texttt{audit\_trace.py} accompanies this paper. We need no
+additional certificate for the equality analysis below.
+
+\begin{lemma}\label{lem:extend}
+The same trace inequality holds for every binary triangle-free graphon.
+If $Q_U\succeq\gamma I$ then $(Q_U-\gamma I)b_i=0$ for all five
+columns, for almost every pair with $U(x,y)=1$.
+\end{lemma}
+
+\begin{proof}
+Divide $[0,1]$ into $n=2^j$ equal intervals, choose one uniform point
+in each interval independently, and evaluate $U$ on the sampled pairs.
+Set the diagonal cells to zero. The resulting graph is triangle-free
+almost surely, since every triple of distinct sampled points has an
+absolutely continuous joint law. If $\bar U_n$ is the cell average on
+the grid, the expected $L^1$ error of the sampled step graphon is at most
+$2\norm{U-\bar U_n}_1+1/n$. This tends to zero by approximation by
+dyadic step functions. Choose a sequence of realizations with error
+tending to zero. Each entry in~\eqref{eq:test} is a linear combination
+of integrals of products of bounded kernel evaluations at pairs of
+distinct integration variables. Telescoping shows continuity in $L^1$,
+so the trace inequality passes to $U$.
+
+If $Q_U-\gamma I$ is positive semidefinite, then so is $K$. Since
+$R$ is positive definite and $\tr(RK)\le0$, we get $K=0$.
+Each diagonal integrand is nonnegative, hence zero almost everywhere.
+A positive semidefinite operator kills every vector on which its
+quadratic form vanishes.
+\end{proof}
+
+\subsection{From two columns to the Higman--Sims graph}
+
+\begin{proposition}\label{prop:rigidity}
+If a triangle-free graphon $W$ satisfies $Q_W\succeq\gamma I$, then
+$W$ is the step graphon of $H$ with parts of measure $1/100$, up to
+null sets and a measure-preserving relabeling.
+\end{proposition}
+
+\begin{proof}
+First put $U=\one_{\{W>0\}}$. It is binary and triangle-free.
+The integral version of~\eqref{eq:form} shows
+$Q_U\succeq Q_W\succeq\gamma I$. Continue to write $T,d,Q$ for the
+operators and degree function of $U$.
+
+\paragraph{Regularity.}
+We have $d\ge\gamma$ almost everywhere. Otherwise, for some $\alpha>0$
+there is a positive-measure set where $d\le\gamma-\alpha$.
+Take a subset of measure $s$ with $0<s<\alpha$. Testing on its
+indicator gives a quadratic form at most $(\gamma-\alpha)s+s^2<\gamma s$.
+
+No binary triangle-free graphon can satisfy $Q\succeq(\gamma+\alpha)I$
+with $\alpha>0$. If it did, Lemma~\ref{lem:extend} would give $b_0=0$
+almost everywhere on the edges. For almost every edge the two
+neighborhoods are disjoint, each is independent, and
+\[
+ \ip{L}{TL}=-2\ip{a_x}{T a_y}\le0,\qquad
+ \norm{L}_2^2=d(x)+d(y)>0 .
+\]
+These contradict $(T-I/50)L=0$. A graphon without edges has $Q=0$.
+It follows that $U$ is connected in the measure-theoretic sense.
+Indeed, if a set of measure $s\in(0,1)$ has no edges to its complement,
+restriction to that set with its measure normalized gives a signless
+operator bounded below by $(\gamma/s)I$. The preceding argument applies
+on any atomless standard probability space.
+
+The kernel of $Q-\gamma I$ contains no nonzero nonnegative function.
+For such a function $f$, both terms in $(d-\gamma)f+Tf=0$ are
+nonnegative. Thus $0=\int Tf=\int df\ge\gamma\int f$.
+The column $b_1$ has constant sign for each edge, so
+Lemma~\ref{lem:extend} gives $d(x)=d(y)$ on almost every edge.
+Every level cut of $d$ therefore has zero crossing mass. Connectedness
+forces $d$ to be constant, say $p$.
+
+\paragraph{Finite rank.}
+Put $z=p-\gamma$ and $r=1/50$. Applying the kernel assertion to $b_0$
+gives
+\[
+       (T+zI)(T-rI)(a_x-a_y)=0
+\]
+on almost every edge. The map $x\mapsto(T+zI)(T-rI)a_x$ is essentially
+constant. To see this, take inner products with a countable dense set
+in $L^2$ and use the level-cut argument on each scalar function. Integrating
+against any function of mean zero now gives
+\begin{equation}\label{eq:polynomial}
+              (T+zI)(T-rI)T=0\quad\text{on }\one^\perp .
+\end{equation}
+The compact self-adjoint operator $T$ has only finitely many possible
+nonzero eigenvalues, each of finite multiplicity. It has finite rank.
+
+For clarity, a binary kernel of rank $m$ has finitely many rows up to
+null sets. Write $U(x,y)=\sum_{j=1}^m\lambda_j f_j(x) f_j(y)$ in an
+orthonormal eigenbasis for the range. Choose $m$ typical points $y_k$
+so that the vectors $(f_j(y_k))_{j=1}^m$ are independent. Such a choice
+is possible since the essential span is all of $\R^m$ by orthonormality.
+The $m$ bits $U(x,y_k)$ determine the row for almost every $x$.
+Grouping identical rows therefore yields a finite weighted graph.
+Symmetry gives constant blocks and triangle-freeness rules out a one
+on any diagonal block. We merge all identical rows, so distinct vertices
+have distinct neighborhoods. Write $w_i>0$ for the resulting weights.
+
+\paragraph{Determining the spectrum.}
+On this finite weighted graph,
+$\tr T=0$, $\tr T^2=p$ and $\tr T^3=0$, by the zero diagonal, binarity
+and triangle-freeness, respectively. Taking the trace of the polynomial
+in~\eqref{eq:polynomial}, including its value on constants, gives
+\[
+             (z-r)p=p(p+z)(p-r).
+\]
+Since $p\ge\gamma$ and $z=p-\gamma$, this reduces to
+$(p-22/100)(p-37/100)=0$. The traces of $T$ and $T^2$ give multiplicity
+$p(1-p-z)/(r(r+z))$ for $r$. At $p=37/100$ this is $148/5$, impossible.
+Hence $p=22/100$, $z=8/100$, and the nonzero eigenvalues with their
+multiplicities are
+\[
+            (22/100)^{[1]},\qquad (2/100)^{[77]},\qquad
+                 (-8/100)^{[22]} .
+\]
+
+\paragraph{Ruling out extra rows.}
+Let $P$ be orthogonal projection onto $\ran T$ in $L^2(w)$ and $\Pi$
+projection onto constants. The spectrum gives
+\begin{equation}\label{eq:projection}
+           T^2+\frac6{100}T=\frac6{100}\Pi+\frac{16}{10000}P .
+\end{equation}
+In the orthonormal basis of normalized point indicators, the diagonals
+of $T^2,T,\Pi$ are $p w_i,0,w_i$. Thus $P_{ii}=100 w_i$.
+
+Take a neighborhood $I$ and let $L_I$ be its coordinate subspace.
+It is totally isotropic for the bilinear form of $T$, since $I$ is
+independent. So is $P L_I$, since $T=PTP$. On $\ran T$ the form is
+nondegenerate with negative index 22. The projection of any totally
+isotropic subspace onto the negative eigenspace is injective, so
+$\dim P L_I\le22$. The compression of $P$ to $L_I$ is a positive
+contraction of rank at most 22 and trace $100 w(I)=22$. It is thus a
+projection. Writing $P^2=P$ in blocks relative to $L_I$ shows that the
+off-diagonal block is zero.
+
+Consequently $P$ commutes with every neighborhood projection. Since
+neighborhoods distinguish the rows, $P$ is diagonal. All its diagonal
+entries are positive, hence $P=I$. There are exactly 100 vertices,
+of weight $1/100$ each. By~\eqref{eq:projection}, every distinct
+nonadjacent pair has six common neighbors. The uniqueness theorem
+of Gewirtz~\cite[Theorem~6.4]{Gewirtz} identifies the graph as $H$.
+
+\paragraph{Recovering the original kernel.}
+Let $J$ denote the all-ones matrix of order 100. The matrix
+\begin{equation}\label{eq:gram}
+                 X=\frac{10I+J-5B}{11}
+\end{equation}
+is $100/22$ times the orthogonal projection onto the $-8$ eigenspace
+of $B$, as follows from the spectrum above. It is a Gram matrix of
+unit vectors $u_1,\dots,u_{100}$. Assign $u_i$ to every point in part
+$i$ of $U$. On every edge of $U$ the inner product is $-4/11$.
+Summing the $Q_W$ inequalities for the coordinate functions yields
+\[
+          \gamma\le \frac7{11}\int W
+                   \le\frac7{11}\int U=\gamma ,
+        \qquad\text{so } W=U \text{ almost everywhere.} \qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:compact}
+For any sequence of finite weighted triangle-free graphs with
+$\e\to0$, one has $\distH\to0$.
+\end{corollary}
+
+\begin{proof}
+Every subsequence has a further subsequence whose step graphons $W_j$
+converge after relabeling in cut norm to a graphon $W$, by graphon
+compactness~\cite{Lovasz}. The cut norm is the supremum of the absolute
+integral over measurable rectangles. Continuity of triangle density
+gives triangle-freeness of $W$.
+
+For each $W_j$, the last inequality of~\eqref{eq:nearly} holds for
+every bounded function $f$ on $[0,1]$. Indeed, write $f$ as its cell
+means plus a function with zero mean on each cell. The adjacency
+operator kills the latter, and $d-h\ge0$, so $Q\succeq\diag(h)$ still
+holds on this larger space. The same variance estimate applies.
+For fixed bounded $f$ the quadratic form passes to the limit, since
+it integrates the kernel against $f(x)^2$ and $f(x)f(y)$, and the
+cut norm controls integrals against bounded products. By density,
+$Q_W\succeq\gamma I$ on $L^2$. Proposition~\ref{prop:rigidity}
+identifies $W$.
+
+On each of the $100^2$ rectangles of this limiting partition,
+$W_j-W$ has a fixed sign. Thus $\norm{W_j-W}_1\to0$.
+A relabeling may split a vertex cell between several limiting parts.
+Assign the whole cell to a nearest row of $W$ in $L^1$. Two distinct
+rows of $W$ differ on measure at least $(44-12)/100$. Each point
+assigned a wrong label therefore contributes at least $16/100$ to
+its row error before reassignment. The total misassigned mass is $o(1)$.
+Both the mass errors and the ordered adjacency errors of the resulting
+assignment tend to zero. This works on a further subsequence of every
+subsequence, proving the claim.
+\end{proof}
+
+\section{Vectors and cuts on the Higman--Sims graph}\label{sec:hs}
+
+We now work on the fixed graph $H$. Let $E$ and $F$ be the eigenspaces
+of $B$ for $2$ and $-8$, with Euclidean projections $P_E$ and $P_F$.
+Use the vectors $u_i\in\R^{22}$ from~\eqref{eq:gram}, and let $U$ now
+denote the matrix whose rows are $u_i^{\mathsf T}$. We have
+\begin{equation}\label{eq:frame}
+ UU^{\mathsf T}=X=\frac{100}{22}P_F,\qquad
+ U^{\mathsf T}U=\frac{100}{22}I,\qquad B U=-8U,\qquad
+                 \sum_i u_i=0.
+\end{equation}
+The entrywise square has a useful degeneracy. With $\circ$ denoting
+entrywise product,
+\begin{equation}\label{eq:square}
+        X\circ X=\frac{120I+J+15B}{121}.
+\end{equation}
+It acts by $150/121$ on $E$ and vanishes on $F$.
+
+\subsection{A distribution on optimal cuts}
+
+The graph $H$ admits a partition into two Hoffman--Singleton graphs,
+each of order 50 and degree 7~\cite{Hafner,Brouwer}. Color the two
+parts by opposite signs and apply a uniformly random automorphism.
+Write $\sigma$ for the resulting sign vector. Its coordinates sum to
+zero and every vertex has seven neighbors of its own sign, so
+$B\sigma=-8\sigma$. The automorphism group is transitive on edges and
+on distinct nonedges~\cite{Brouwer}. For an edge the probability of
+equal signs is $7/22$. The correlations on nonedges then follow by
+summing each row, giving
+\begin{equation}\label{eq:random}
+                    \E\,\sigma\sigma^{\mathsf T}=X .
+\end{equation}
+In particular, at uniform weights $q=14/100=\gamma$ and
+$\V=\C=\gamma$. The script \texttt{check\_hs.py} verifies
+the pair orbits, 352 bisections and all the correlations directly.
+We next prove the additional property needed to color a vertex
+outside the template.
+
+\begin{lemma}\label{lem:ind}
+Every independent set in $H$ of size at least 18 is contained in the
+neighborhood of a unique vertex.
+\end{lemma}
+
+Fiala and Haemers~\cite{FH} used a computation to obtain the containment
+for sets of size at least 20. We give a geometric argument for the
+threshold needed here.
+
+\begin{proof}
+Let $I$ consist of 18 independent vertices. For $x\notin I$, write
+$k_x=|N(x)\cap I|$, and let $r_x$ be the residual of $u_x$ after
+orthogonal projection onto the span of the $u_i$ with $i\in I$.
+The Gram matrix on $I$ is $(10I_{18}+J_{18})/11$, with inverse
+$(11/10)(I_{18}-J_{18}/28)$. The vector of inner products of $u_x$
+with these 18 vectors has entries $1/11$ and $-4/11$, the latter
+occurring $k_x$ times. Consequently
+\begin{equation}\label{eq:residual}
+ \norm{r_x}^2
+       =1-\frac{18+15k_x-(18-5k_x)^2/28}{110}.
+\end{equation}
+This is negative for $7\le k_x\le17$. If $k_x=18$ we are done.
+Otherwise all $k_x\le6$, and counting neighbors and ordered pairs
+of neighbors gives
+\[
+       \sum_{x\notin I} k_x=18\cdot22,\qquad
+       \sum_{x\notin I} k_x(k_x-1)=18\cdot17\cdot6 .
+\]
+Subtracting four times the first identity from the second yields
+$\sum k_x(k_x-5)=252$. Only vertices with $k_x=6$ contribute positively,
+so at least 42 vertices have $k_x=6$.
+
+For each of these vertices $\norm{r_x}^2=5/77$. For two of them, $x,y$,
+let $t=|N(x)\cap N(y)\cap I|$. The same inverse Gram matrix gives
+\[
+ \ip{r_x}{r_y}=\ip{u_x}{u_y}
+       -\frac{18-60+25t-144/28}{110}
+       =
+ \begin{cases}
+  5/77,&x\sim y\quad(t=0),\\
+  40/77-5t/22,&x\not\sim y,\ x\ne y .
+ \end{cases}
+\]
+In the second case Cauchy--Schwarz forces the integer $t$ to be 2.
+Thus all these residuals coincide. Let $e$ be their common unit
+direction. The 100 coordinates $\ip{u_i}{e}$ sum to zero and their
+squares sum to $100/22$ by~\eqref{eq:frame}. But 18 coordinates are
+zero and 42 others equal $\sqrt{5/77}$. Applying Cauchy--Schwarz to
+the 40 remaining coordinates gives a sum of squares at least
+\[
+              \left(42+\frac{42^2}{40}\right)\frac5{77}
+                   =\frac{123}{22}>\frac{100}{22},
+\]
+a contradiction. This proves containment for size 18. Two different
+neighborhoods intersect in at most six vertices. Thus the containing
+neighborhood is unique and replacing one member of the 18-set by any
+additional member of a larger independent set leaves it unchanged.
+\end{proof}
+
+\begin{lemma}[Minority bound]\label{lem:minor}
+For every independent set $I$ of $H$,
+\[
+ \E\min\bigl\{|\{i\in I:\sigma_i=1\}|,\,
+               |\{i\in I:\sigma_i=-1\}|\bigr\}\le7 .
+\]
+\end{lemma}
+
+\begin{proof}
+For $m=|I|\le15$ this holds pointwise. For $m\ge18$, use
+Lemma~\ref{lem:ind} and the split of every neighborhood into seven and
+fifteen vertices. For the two remaining sizes put $Y=|\sum_{i\in I}\sigma_i|$.
+The minority count is $(m-Y)/2$. By~\eqref{eq:random},
+$\E Y^2=m(m+10)/11$. For $m=16$, $Y^2\le16Y$ gives $\E Y\ge26/11>2$.
+For $m=17$, $1\le Y\le17$, so $Y^2\le18Y-17$ gives $\E Y>3$.
+\end{proof}
+
+\subsection{An analytic upper bound for the vector optimum}\label{sec:vectors}
+
+For a probability vector $p$ on $H$ write
+\[
+   m_0=\frac1{100}, \qquad v=p-m_0\one=h+g,\qquad
+                     h=P_Ev,\quad g=P_Fv .
+\]
+From now on $h$ denotes this projection. All norms on class weights
+are Euclidean. Let $\V_H(p)$ and $\C_H(p)$ denote the two ordered costs.
+By~\eqref{eq:random}, the expected ordered cost of the random split is
+\begin{equation}\label{eq:cuts}
+ \overline{\C}(p)=\frac7{11}p^{\mathsf T}Bp
+       =\gamma+\frac{14}{11}\norm h^2-\frac{56}{11}\norm g^2
+       \ \ge\ \C_H(p).
+\end{equation}
+For any unit vectors $y_i$ let $Z$ have rows $p_i y_i^{\mathsf T}$.
+Put $Q_0=B+8I\succeq0$. The ordered cost of these vectors is exactly
+\begin{equation}\label{eq:exact}
+ p^{\mathsf T}(B-8I)p+\tr Z^{\mathsf T}Q_0Z
+        =\gamma-6\norm h^2-16\norm g^2+\tr Z^{\mathsf T}Q_0Z .
+\end{equation}
+
+We construct a single analytic family of feasible matrices $Z$
+near $m_0 U$. The construction avoids choosing an optimizer of a
+potentially degenerate semidefinite program. It gives an upper bound
+everywhere near $m_0\one$ and, as we show in
+Section~\ref{sec:root}, gives the exact minimum for three-class weights.
+
+\begin{lemma}\label{lem:local}
+There is a real analytic choice $Z(p)$ of matrices with 22 columns and
+row lengths $p_i$, for $p$ near $m_0\one$, such that $Z(m_0\one)=m_0U$.
+Its cost $\widehat\V(p)$ is invariant under automorphisms of $H$ and
+satisfies
+\begin{align}
+ \widehat\V(p)&=\gamma-6\norm h^2-16\norm g^2+\mathcal R(p),
+                                                \label{eq:trial}\\
+ \mathcal R(p)&=K\norm{\ell}^2+O(\norm v\norm{\ell}^2),\qquad
+ K=\frac{165}{16},\qquad
+ \ell=\frac{P_F(p\circ p)}{2m_0}=g+50P_F(v\circ v).
+                                                \label{eq:remainder}
+\end{align}
+In particular, $\widehat\V(p)\le\gamma-6\norm h^2-2\norm g^2+O(\norm v^4)$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal H$ be the span of the symmetric matrices
+$u_i u_i^{\mathsf T}$, with the Frobenius inner product. The map
+$\mathcal T(M)=(u_i^{\mathsf T}M u_i)_i$ has adjoint
+$\mathcal T^* f=U^{\mathsf T}\diag(f)U$. Since
+$\mathcal T\mathcal T^*=X\circ X$, equation~\eqref{eq:square}
+implies that $\mathcal T$ maps $\mathcal H$ isomorphically onto
+$F^\perp$ and $\ker\mathcal T^*=F$. In particular $I\in\mathcal H$
+by~\eqref{eq:frame}.
+
+\paragraph{Choosing a stationary point.}
+Restrict the matrices to the linear space
+\begin{equation}\label{eq:space}
+                 Z=UM+Y,\qquad M\in\mathcal H,\quad P_F Y=0 .
+\end{equation}
+Minimize $\tr Y^{\mathsf T}Q_0Y$ locally subject to the 100 row
+constraints $\norm{Z_i}^2=p_i^2$. At $(M,Y)=(m_0I,0)$ the derivative
+of the constraints is onto. After division by $2m_0$, the $M$ variations
+give $F^\perp$. For $f\in F$ the variation $\dot Y=\diag(f)U$ is
+admissible since $U^{\mathsf T}\diag(f)U=0$, and gives $f$.
+The Hessian of the objective is positive definite on the constraint
+tangent space. Indeed, vanishing of the quadratic form forces $\dot Y=0$
+because $Q_0$ is positive definite on $F^\perp$, and the tangent
+equations then force $\dot M=0$.
+
+With multipliers zero at the base point, the stationary equations and
+the constraints thus have invertible joint derivative in the variables
+and multipliers. Explicitly, a vector in its kernel has a tangent
+variable component. Testing the linearized stationarity equation on
+that component makes the Hessian vanish there, so the component is zero.
+Surjectivity of the constraint derivative then kills the multiplier
+component. The real analytic implicit function theorem gives a unique
+nearby stationary branch. These observations apply with the squared
+row lengths free to vary independently. An automorphism permutes the
+rows of $U$ by an orthogonal change of coordinates in $\R^{22}$, since
+it preserves $X$. Acting on rows and undoing this change on the right
+preserves~\eqref{eq:space} and fixes $m_0U$. Local uniqueness proves
+the asserted invariance of the cost.
+
+\paragraph{First variation of the matrix.}
+For $\ell=0$ we may solve the constraints with $Y=0$ by solving
+$\mathcal T(M^2)=p\circ p$ in $F^\perp$. The derivative at $m_0 I$
+is $2m_0\mathcal T$ on $\mathcal H$. This is a stationary solution
+with zero multipliers, so the selected $Y$ vanishes whenever $\ell=0$.
+
+Let $L$ be the inverse of $Q_0$ on $F^\perp$, extended by zero on $F$.
+Differentiating the stationary equations at the base point, with
+multipliers $\lambda_i$ for $p_i^2-\norm{Z_i}^2$, gives
+\[
+  \mathcal T^*\dot\lambda=0,\qquad
+  \dot Y=m_0 L\diag(\dot\lambda)U,\qquad
+  \dot\ell=m_0 P_F(L\circ X)\dot\lambda .
+\]
+The last equality is the $F$ projection of the differentiated row
+constraints. From the spectrum of $B$,
+\[
+ L=\tfrac1{10}(I-P_F)-\tfrac1{15}\tfrac{J}{100},\qquad
+ (L\circ X)|_F=\left(\tfrac1{10}-\tfrac1{330}\right)I_F
+              =K^{-1} I_F,
+\]
+where we used $P_F=(22/100)X$ and~\eqref{eq:square}.
+Thus $\dot Y=K L\diag(\dot\ell)U$. Since $Y$ is analytic in
+$P_{F^\perp}(p\circ p)$ and $\ell$ and vanishes for $\ell=0$, we get
+\[
+                 Y=K L\diag(\ell)U+O(\norm v\norm\ell).
+\]
+Substituting in $\mathcal R(p)=\tr Y^{\mathsf T}Q_0Y$ and using
+$LQ_0L=L$ gives the leading term
+$K^2\ell^{\mathsf T}(L\circ X)\ell=K\norm\ell^2$.
+Finally $\ell=g+O(\norm v^2)$ and $K<14$, so Young's inequality gives
+$\mathcal R(p)\le14\norm g^2+O(\norm v^4)$ near the base point.
+\end{proof}
+
+We can already prove one direction of stability. For any assignment
+$\phi$ in~\eqref{eq:delta} denote the ordered adjacency error by $e$.
+Replacing $G$ by the corresponding complete blow-up changes its ordered
+vector minimum by at most $2e$, since $1+\ip{u_x}{u_y}\le2$.
+Together with nonnegativity of the last term in~\eqref{eq:exact} and
+invariance under splitting vertices, this gives
+\begin{equation}\label{eq:easy}
+                 \e\le16\norm v^2+2e\le16(\norm v^2+e).
+\end{equation}
+Minimizing proves the upper bound in~\eqref{eq:stability}.
+
+\section{From a nearby partition to a cut}\label{sec:clean}
+
+Fix any sequence of weighted triangle-free graphs with $\e\to0$. Unless
+specified otherwise, all estimates in this section are along that
+sequence. By Corollary~\ref{cor:compact}, we may start with a partition
+into 100 classes of masses $m_0+o(1)$ and ordered error $\omega=o(1)$.
+The difficulty is that a few vertices may have many errors each.
+We first change the assignment so that the vertices we keep have
+\emph{no} edges forbidden by $H$.
+
+\subsection{Keeping the vertices that follow the template}
+
+Call a vertex a core vertex if the mass of its adjacency errors in the
+initial partition is at most $\tau=\sqrt\omega$. If $\omega=0$ take all
+vertices. The mass outside the core is at most $\tau$. Let $K_j$ be
+the core in class $j$, and for every vertex $x$ put
+\[
+        r_j(x)=w(N_G(x)\cap K_j),\qquad I(x)=\{j:r_j(x)>\tau\}.
+\]
+The set $I(x)$ is independent in $H$. Indeed, if $i,j$ in $I(x)$
+were adjacent, a core neighbor of $x$ in $K_i$ would miss at most
+$\tau$ mass in $K_j$. It would have a common neighbor with $x$ there,
+forming a triangle.
+
+Retain $x$ with label $i$ if
+\begin{equation}\label{eq:keep}
+              r_j(x)\ge 7/1000\quad\text{for every }j\in N_H(i).
+\end{equation}
+Otherwise set $x$ aside as exceptional. For all sufficiently late
+members of the sequence, $\tau<7/1000$, so the label is unique by
+Lemma~\ref{lem:ind}, as $I(x)$ contains the entire 22-set $N_H(i)$.
+All core vertices keep their original labels because
+$w(K_j)-\tau=m_0+o(1)$. The exceptional mass $b$ is $o(1)$.
+
+If two retained vertices have equal or nonadjacent labels, those labels
+have a common neighbor $j$ in $H$. The two vertices have a common
+neighbor in $K_j$ because $14/1000>w(K_j)$ eventually. Thus they cannot
+be adjacent. The retained graph is a subgraph of the blow-up defined by
+its labels. Write $M_*$ for the ordered mass of missing edges there,
+in the original weights. Normalize the retained weights to have sum one
+and write their class masses as $p=m_0\one+v$, $v=h+g$ as before.
+Since all core vertices remain, $\norm v=o(1)$.
+
+\subsection{The cost of adding one exceptional vertex}
+
+Two different estimates are needed. For the vectors there is a strict
+saving, whereas for signs it suffices to break even to first order.
+
+\begin{lemma}\label{lem:exception}
+Assign each retained vertex of label $i$ the unit vector $y_i=Z_i(p)/p_i$
+from Lemma~\ref{lem:local}. Each exceptional vertex $x$ can be assigned a
+unit vector so that its ordered cost towards the retained vertices,
+per unit of its own mass, is at most $\gamma-\kappa$ for a fixed
+$\kappa>0$. If instead the retained vertices receive the signs
+$\sigma_i$ from~\eqref{eq:random}, assigning $x$ its better sign gives
+expected cost towards the retained vertices at most $\gamma+o(1)$
+per unit mass. Both estimates are uniform over the exceptional vertices.
+\end{lemma}
+
+\begin{proof}
+Let $R_j(x)$ be the original mass of all retained neighbors with label
+$j$. Uniformly in $x$, $\sum_j|R_j(x)-r_j(x)|\le\tau$.
+For unit vectors, the least row cost is
+\begin{equation}\label{eq:one}
+                  \sum_j R_j(x)-\left\|\sum_j R_j(x)y_j\right\|,
+\end{equation}
+attained by pointing opposite to the weighted sum, or arbitrarily
+if that sum is zero.
+
+Consider any subsequential limit $r$ of the profiles of exceptional
+vertices. It lies in $[0,m_0]^{100}$ and has independent support $I$,
+since $\tau\to0$. For every $i$ at least one $j\in N_H(i)$ satisfies
+$r_j\le7/1000$, by failure of~\eqref{eq:keep}. In particular $r$
+is never the full profile $m_0\one_{N_H(i)}$. The limit of~\eqref{eq:one}
+is $L(r)=\sum_j r_j-\|\sum_j r_j u_j\|$. By the triangle inequality
+this function is nondecreasing in each coordinate. For $m=|I|$,
+\begin{equation}\label{eq:L}
+         L(r)\le L(m_0\one_I)
+           =\frac1{100}\left(m-\sqrt{\frac{m(m+10)}{11}}\right)
+           \le\frac{14}{100}.
+\end{equation}
+Here $m\le22$ by Lemma~\ref{lem:ind}. The displayed expression is
+strictly increasing for integer $m\ge1$ and equals $\gamma$ at 22.
+Equality would require $I=N_H(i)$ and every coordinate in $I$ full.
+Indeed, with at least two positive coordinates on $I$, increasing
+one of them gives strict increase by strictness of the triangle
+inequality, since the Gram matrix on $I$ is positive definite.
+The possible limit profiles described above lie in a compact set
+excluding all equality profiles. This gives a uniform positive gap,
+and hence the first assertion for all sufficiently late members.
+
+For a fixed sign vector the best cost is
+\[
+              2\min\left\{\sum_{\sigma_j=1}R_j(x),
+                             \sum_{\sigma_j=-1}R_j(x)\right\}.
+\]
+The mass outside $I(x)$ is at most $101\tau$ and
+$\max_j R_j(x)\le m_0+o(1)$. Taking expectations and applying
+Lemma~\ref{lem:minor} to $I(x)$ gives at most
+$2m_0\cdot7+o(1)=\gamma+o(1)$, as required.
+\end{proof}
+
+\subsection{Proof of the uniform estimates}\label{sec:finish}
+
+On each template edge the trial vectors from Lemma~\ref{lem:local}
+cost $1+\ip{y_i}{y_j}=7/11+o(1)\ge7/22$ eventually. Missing edges
+therefore save at least $(7/22)M_*$. Use
+Lemma~\ref{lem:exception} at all exceptional vertices and bound their
+mutual cost by $2b^2$. Counting the two orders of a crossing pair gives
+\[
+ \V\le(1-b)^2\widehat\V(p)
+       -\tfrac7{22}M_*+2b(\gamma-\kappa)+2b^2 .
+\]
+For a cut, missing edges can only save cost. Use the same random split
+on all retained labels, then color the exceptional vertices individually
+as in Lemma~\ref{lem:exception}. Taking expectations gives
+\[
+ \C\le (1-b)^2\overline{\C}(p)+2b(\gamma+o(1))+2b^2 .
+\]
+Both template costs tend to $\gamma$. Hence for some absolute
+$\kappa_1>0$,
+\begin{equation}\label{eq:transfer}
+  \V\le\widehat\V(p)-\kappa_1(b+M_*),\qquad
+  \C\le\overline{\C}(p)+o(b).
+\end{equation}
+The last error is bounded by $b$ times a quantity tending to zero,
+including when $b=0$. These inequalities are what allow an exact
+boundary for weighted copies of $H$ to survive the passage to all graphs.
+
+By Lemma~\ref{lem:local},
+\begin{equation}\label{eq:key}
+      \e\ge6\norm h^2+2\norm g^2+\kappa_1(b+M_*)-O(\norm v^4).
+\end{equation}
+In particular $\norm v^2+b+M_*=O(\e)$. Assign the exceptional vertices
+arbitrary labels. The ordered error is at most $M_*+2b$ and the norm
+of the new mass displacement is at most $\norm v+2b$. This proves
+$\distH=O(\e)$ near equality. The estimate is uniform, since failure of
+a uniform bound would yield a sequence with unbounded ratio to which
+this same argument applies. Away from equality $\distH$ is bounded.
+Together with~\eqref{eq:easy} this proves~\eqref{eq:stability}, including
+the equality claim by~\eqref{eq:delta} and~\eqref{eq:random}.
+
+We also obtain the sharp linear term directly. Subtract $(7/33)\e$
+from $\C-\gamma$ using~\eqref{eq:transfer}, \eqref{eq:cuts}
+and~\eqref{eq:key}. The $\norm h^2$ terms cancel and the negative
+multiple of $b$ absorbs $o(b)$. Thus
+\begin{equation}\label{eq:gap}
+             \C-\gamma-\tfrac7{33}\e\le O(\norm v^4)=O(\e^2).
+\end{equation}
+To resolve the next term and find the exact extremizers, we now
+optimize the analytic bound on the fixed graph $H$.
+
+\section{The upper boundary on the template}\label{sec:sharp}
+
+\subsection{When the two bounds are exact}\label{sec:root}
+
+Continue to use the three classes $\{x\},N,R$ defined before
+Theorem~\ref{thm:arc}. Formula~\eqref{eq:gram} gives
+\begin{equation}\label{eq:axes}
+  \alpha=P_E e_x,\quad \beta=P_F e_x,\qquad
+  A_0=\norm\alpha^2=\frac{77}{100},\qquad
+  B_0=\norm\beta^2=\frac{22}{100},
+\end{equation}
+where $e_x$ is the coordinate vector. We call a weight vector
+\emph{rooted at $x$} if it is constant within each of the three classes.
+The point stabilizer in $\operatorname{Aut}(H)$ is transitive on each
+class~\cite{Brouwer}, so its fixed space is spanned by $\one,\alpha,\beta$.
+
+\begin{lemma}\label{lem:radial}
+For any rooted $p$ sufficiently close to $m_0\one$,
+$\C_H(p)=\overline{\C}(p)$ and $\V_H(p)=\widehat\V(p)$.
+For such $p$ write its three weights as $\xi,\eta,\zeta$. Define
+\begin{align}
+ d_0(s)&=\frac{22s+16}{s(s-5)},\qquad
+ d_1(s)=s,\qquad d_2(s)=6+\frac{16}s,\notag\\
+ \psi_p(s)&=\xi^2d_0(s)+22\eta^2d_1(s)+77\zeta^2d_2(s).
+                                             \label{eq:psi}
+\end{align}
+There is a unique solution $s_p$ near 8 to $\psi_p'(s_p)=0$, and
+$\mathcal R(p)=\psi_p(8)-\psi_p(s_p)$.
+\end{lemma}
+
+\begin{proof}
+At uniform weights every optimal sign vector belongs to $F$, because
+the signless Rayleigh bound is attained. Each vertex has seven neighbors
+of its own sign. There are seven uncut edges between $x$ and $N$, and
+$N$ is independent. Counting at $N$ gives $22\cdot7-7=147$ uncut edges
+from $N$ to $R$. The remaining $350-7-147=196$ lie in $R$.
+Only finitely many sign vectors exist, so a sign vector nonoptimal at
+uniform weights cannot become optimal arbitrarily close to them.
+All the optimal ones have identical costs at any rooted weights.
+This proves the cut assertion.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small},
+  cell/.style={rounded corners=3pt,draw=ink!60,fill=ink!3,
+  minimum width=3.35cm,minimum height=1.15cm,align=center}]
+\node[cell] (x) at (0,0) {Root $\{x\}$\\1 vertex};
+\node[cell] (n) at (5.25,0) {Neighbors $N$\\22 vertices};
+\node[cell] (r) at (10.5,0) {Remainder $R$\\77 vertices};
+\draw[teal,thick] (x.east) -- node[above,text=teal] {7} (n.west);
+\draw[teal,thick] (n.east) -- node[above,text=teal] {147} (r.west);
+\draw[teal,thick] (9.72,.58) .. controls (9.8,1.42) and
+    (11.2,1.42) .. (11.28,.58);
+\node[teal,fill=white,inner sep=1.5pt] at (10.5,1.21) {196};
+\node[ink] at (0,-.97) {weight $\xi$};
+\node[ink] at (5.25,-.97) {weight $\eta$};
+\node[ink] at (10.5,-.97) {weight $\zeta$};
+\end{tikzpicture}
+\caption{Every optimal cut at uniform weights has the indicated uncut
+edge counts. The loop counts edges within $R$. Thus all these cuts
+have cost $D=7\xi\eta+147\eta\zeta+196\zeta^2$ at rooted weights.}
+\label{fig:layers}
+\end{figure}
+
+For the vector assertion, write $d(s)$ for the vector of the three
+values in~\eqref{eq:psi}, repeated over the classes. We claim that
+\[
+                  M(s)=B+\diag(d(s))
+\]
+is positive semidefinite of nullity 22 near $s=8$. To see this,
+let $C$ be the $22\times77$ adjacency block from $N$ to $R$ and
+$D_R$ the adjacency matrix on $R$. Strong regularity gives
+$B^2=16I-6B+6J$, hence
+\[
+         CC^{\mathsf T}=16I+5J,\qquad
+         D_R C^{\mathsf T}=6J-6C^{\mathsf T}
+\]
+with all-ones matrices of the appropriate sizes. For every
+$v\perp\one$ on $N$ the vector $(0,v,-(s/16)C^{\mathsf T}v)$ lies in
+$\ker M(s)$. There is also a vector constant on the three classes,
+with values
+\[
+       1,\quad -d_0(s)/22,\quad
+             \frac{6d_0(s)}{22(d_2(s)+16)} .
+\]
+Substitution uses the neighbor counts $1,21$ from $N$ to $\{x\},R$
+and $6,16$ from $R$ to $N,R$. This gives 22 independent null vectors.
+At $s=8$ the other 78 eigenvalues are positive, so they remain positive
+nearby.
+
+For any matrix $Z$ of row lengths $p_i$, positivity of $M(s)$ gives
+$\tr Z^{\mathsf T}BZ\ge-\psi_p(s)$. At uniform weights,
+$\psi_p'(8)=0$ and $\psi_p''(8)=1/1500>0$. The implicit function theorem
+therefore gives the stated local minimizer $s_p$. We show that the bound
+at $s_p$ is attained by a matrix in~\eqref{eq:space}.
+
+Let $W(s)$ be the $100\times22$ matrix with columns in $\ker M(s)$
+satisfying $P_F W(s)=U$.
+It exists uniquely and depends analytically on $s$, since at 8 this
+projection is the identity on the kernel and the basis above varies
+analytically. Write $P=u_xu_x^{\mathsf T}$. Consider matrices
+\[
+                 Z=W(s)(a_1P+a_2(I-P)).
+\]
+They lie in~\eqref{eq:space} since $I,P\in\mathcal H$. Their row
+lengths are constant within each of the three classes. Indeed, under an
+automorphism fixing $x$ the rows of $U$ transform by an orthogonal
+matrix fixing $u_x$. Uniqueness gives the same transformation law for
+$W(s)$, and this transformation commutes with $P$.
+
+At $s=8$ the squared lengths on $\{x\}$ and $N$ are respectively
+$a_1^2$ and $(16a_1^2+105a_2^2)/121$. We can therefore choose
+$a_1,a_2$ near $m_0$ to fit the desired lengths on those two classes at
+$s=s_p$. Differentiating $W(s)^{\mathsf T}M(s)W(s)=0$ gives
+$W(s)^{\mathsf T}M'(s)W(s)=0$. Hence
+$\sum_i d_i'(s_p)\norm{Z_i}^2=0$, where the entries of $d(s)$ are now
+indexed by vertices. The same identity holds for $p_i^2$ by stationarity
+of $\psi_p$. Since $d_2'(s_p)\ne0$, the row lengths on $R$ also agree.
+
+This matrix attains the semidefinite lower bound and solves the
+stationary equations of Lemma~\ref{lem:local} with multipliers
+$8\one-d(s_p)$. It approaches $m_0 U$ with multipliers tending to zero,
+so local uniqueness identifies it with the analytic branch.
+The correction in~\eqref{eq:exact} is $8\norm p^2-\psi_p(s_p)$,
+as claimed.
+\end{proof}
+
+\subsection{A fourth-degree inequality}\label{sec:quartic}
+
+The next lemma is the source of the three distance classes. Although
+the space $E$ has dimension 77, only the projections of individual
+vertices maximize the relevant fourth-degree expression.
+
+\begin{lemma}\label{lem:quartic}
+If $u\in E$ and $\norm u=1$, then
+\begin{equation}\label{eq:quartic}
+              \norm{P_F(u\circ u)}^2\le \frac{32}{275}.
+\end{equation}
+Equality holds precisely at $u=\pm P_E e_x/\sqrt{A_0}$ for a vertex
+$x$ of $H$. Each of these maxima has negative definite Hessian on the
+unit sphere of $E$.
+\end{lemma}
+
+\begin{proof}
+Write $u^2=u\circ u$ in this proof. By~\eqref{eq:gram},
+\[
+ \norm{P_F u^2}^2=\frac1{50}+\frac1{10}J_4(u),\qquad
+        J_4(u)=2\sum_i u_i^4-\ip{u^2}{Bu^2}.
+\]
+Here $u_i$ denotes a scalar coordinate. We need $J_4(u)\le53/55$.
+If $\max_i u_i^2\le53/110$, this follows from
+$\sum_i u_i^4\le\max_i u_i^2$. Equality here would require all nonzero
+squared coordinates to be $53/110$, which cannot sum to 1.
+
+Otherwise choose $x$ with $u_x^2>53/110$ and change the sign to make
+$u_x>0$. Put $a_0=\alpha/\sqrt{A_0}$ with $\alpha=P_Ee_x$.
+Write $u=\sqrt{1-z}\,a_0+v$, where $v\perp a_0$. Since $u,v\in E$,
+\[
+ v_x=0,\qquad \sum_{i\in N}v_i=\sum_{i\in R}v_i=0,\qquad
+ z=\norm v^2=1-\frac{u_x^2}{A_0}<\frac38 .
+\]
+The three coordinates of $a_0$ by class are
+$\sqrt{77}/10$, $d=7/(10\sqrt{77})$ and $e=-3/(10\sqrt{77})$.
+Direct substitution gives $J_4(a_0)=53/55$. Equivalently,
+$P_F(\alpha\circ\alpha)=(14/25)\beta$, which follows by projecting
+onto the fixed line in $F$ and using~\eqref{eq:axes}.
+
+The term linear in $v$ vanishes because the gradient at $a_0$ is
+constant on each class. In the expansion
+\[
+ J_4(u)=(1-z)^2J_4(a_0)+(1-z)T_2+\sqrt{1-z}\,T_3+J_4(v)
+\]
+we have, using $B\succeq-8I$ and $B$ entrywise nonnegative,
+\begin{align*}
+ T_2&=12\sum_i (a_0)_i^2 v_i^2-2\ip{v^2}{Ba_0^2}
+          -4\ip{a_0\circ v}{B(a_0\circ v)}
+       \le44d^2z=\tfrac7{25}z,\\
+ T_3&=8\sum_i(a_0)_i v_i^3-4\ip{v^2}{B(a_0\circ v)}\\
+    &=(d-e)\left(8\sum_{i\in N}v_i^3-
+       4\sum_{i\in R} v_i^2 \sum_{j\in N\cap N_H(i)}v_j\right).
+\end{align*}
+The last line uses $Bv=2v$ and independence of $N$. Every inner
+sum has six terms, so, writing $v_N,v_R$ for restrictions,
+\[
+ |T_3|\le\frac{8\norm{v_N}^3+4\sqrt6\,\norm{v_N}\norm{v_R}^2}{\sqrt{77}}
+   \le4\sqrt{6/77}\,z^{3/2}<\frac{28}{25}z^{3/2}
+\]
+for $z>0$. Finally $J_4(v)\le2z^2$. Using
+$\sqrt{z(1-z)}\le1/2$ gives
+\[
+ J_4(a_0)-J_4(u)\ge
+ z\left(\frac{53}{55}(2-z)-\frac7{25}(1-z)-\frac{14}{25}-2z\right)
+ \ge\frac{2}{25}z
+\]
+for $0\le z\le3/8$. This proves strictness away from $a_0$ in this
+region. Since $v$ is a local tangent coordinate, it also proves the
+Hessian assertion.
+\end{proof}
+
+\subsection{Optimizing at fixed expected cut cost}\label{sec:branch}
+
+Fix $\overline{\C}(p)=\gamma+(49/50)t^2$ with $t>0$ small.
+We maximize $\widehat\V(p)$ in a fixed sufficiently small closed
+neighborhood of $m_0\one$. By~\eqref{eq:cuts} the constraint reads
+$\norm h^2=A_0t^2+4\norm g^2$, so
+\begin{equation}\label{eq:fixed}
+ \widehat\V(p)=\gamma-6A_0t^2-40\norm g^2+\mathcal R(p).
+\end{equation}
+At $g=0$ the last two terms sum to a nonnegative number. By the
+last assertion of Lemma~\ref{lem:local}, they are at most
+$-26\norm g^2+O(\norm v^4)$. Since $\norm v^2=A_0 t^2+5\norm g^2$,
+shrinking the fixed neighborhood if needed shows that every maximizer
+satisfies $\norm g=O(t^2)$ and is in its interior.
+
+We may therefore put
+\[
+     g=t^2 w,\qquad h=t\sqrt{A_0+4t^2\norm w^2}\,u,
+          \qquad u\in E,\quad \norm u=1,\quad w\in F
+\]
+with $w$ in a fixed large ball. On this compact parameter space define
+\[
+ J_t(u,w)=t^{-4}\mathcal R(p)-40\norm w^2 .
+\]
+It extends real analytically through $t=0$. Indeed, $Y$ in the proof
+of Lemma~\ref{lem:local} is analytic and is $O(t^2)$, so $Y/t^2$
+extends analytically, also in local coordinates for $u,w$. By
+\eqref{eq:remainder} the limit is
+\begin{align}
+  J_0(u,w)
+     &=K\norm{w+q_u}^2-40\norm w^2,\qquad q_u=50A_0P_F(u\circ u)
+                                                        \notag\\
+     &=\frac{264}{19}\norm{q_u}^2-
+             (40-K)\left\|w-\frac{33}{95}q_u\right\|^2 .
+                                                   \label{eq:leading}
+\end{align}
+Enlarge the ball so all unconstrained maximizers in $w$ are interior.
+Lemma~\ref{lem:quartic} now identifies all maxima of $J_0$ as
+\begin{equation}\label{eq:leaders}
+         u=\pm\frac{\alpha}{\sqrt{A_0}},\qquad
+         w=y_0\beta,\qquad y_0=\frac{924}{95}
+\end{equation}
+as $x$ varies. They are nondegenerate, since in the coordinates
+$(u,w-(33/95)q_u)$ both terms in~\eqref{eq:leading} have negative
+definite Hessian in their respective variables at the maxima.
+
+The implicit function theorem gives a unique nearby analytic critical
+point of $J_t$ for each maximum of $J_0$. Uniform convergence on the
+compact parameter space forces all global maxima to be among these
+branches for sufficiently small $t$. The stabilizer of $x$ fixes the
+initial point and preserves $J_t$, so local uniqueness forces the
+whole branch to be fixed by that stabilizer. Its fixed spaces in $E$
+and $F$ are the lines through $\alpha$ and $\beta$, respectively. Thus
+the only candidates, up to automorphisms, are
+\begin{equation}\label{eq:twobranches}
+       p_\sigma(t,y)=m_0\one+
+             \sigma t\sqrt{1+\tfrac87 y^2t^2}\,\alpha
+                        +t^2 y\beta,\qquad \sigma\in\{-1,1\}.
+\end{equation}
+By Lemma~\ref{lem:radial} both the sign and vector bounds are exact
+on these branches.
+
+\paragraph{Distinguishing the signs.}
+For $p=p_\sigma(t,y)$ let
+\[
+        J^\sigma(t,y)=
+        \frac{\psi_p(8)-\psi_p(s_p)}{t^4}-40B_0 y^2 .
+\]
+For each sign the maximizing branch is determined by the two scalar
+equations $\psi_p'(s_p)=0$ and $\partial_y J^\sigma(t,y)=0$ near
+$s_p=8$, $y=y_0$, using the analytic extension at $t=0$.
+To compare them, set
+\[
+      a_1(y)=\frac{77}{50}+\frac{11}{200}y,\qquad
+      a_2(y)=\frac{231}{200}y .
+\]
+The derivatives of the three diagonal values in~\eqref{eq:psi}
+at 8 are $(-11/4,1,-1/4)$ and $(89/48,0,1/16)$ at first and
+second order, respectively. Substituting~\eqref{eq:twobranches} gives
+\begin{align*}
+       \psi_p'(8)&=-a_1(y)t^2-\sigma a_2(y)t^3+O(t^4),\\
+       \psi_p''(8)&=\frac1{1500}+\sigma\frac{77}{3000}t+O(t^2).
+\end{align*}
+Since $s_p-8=O(t^2)$,
+$\psi_p(8)-\psi_p(s_p)=\psi_p'(8)^2/(2\psi_p''(8))+O(t^6)$.
+It follows that
+\begin{align}
+ J^\sigma(t,y)
+  &=750 a_1(y)^2-40B_0 y^2
+       +\sigma t\,1500 a_1(y)\left(a_2(y)-\tfrac{77}{4}a_1(y)\right)
+          +O(t^2).
+                                                     \label{eq:fifth}
+\end{align}
+The derivative of the constant term in $y$ vanishes at $y_0$.
+Thus replacing $y_0$ by the critical $y=y_0+O(t)$ does not affect the
+coefficient of $t$. As $a_2(y_0)<(77/4)a_1(y_0)$, the unique winning
+sign for positive $t$ is $-1$. With
+\[
+      J_*=\frac{1138368}{475},\qquad
+      L_*=1500 a_1(y_0)\left(\tfrac{77}{4}a_1(y_0)-a_2(y_0)\right)>0 ,
+\]
+we have proved that the maximum at the prescribed expected cut cost is
+\begin{equation}\label{eq:arc}
+     \gamma-\frac{231}{50}t^2+J_* t^4+L_* t^5+O(t^6),
+\end{equation}
+attained precisely at~\eqref{eq:family} with the asserted analytic
+choice of $y(t)$, up to automorphisms.
+
+\section{The boundary for all triangle-free graphs}\label{sec:all}
+
+Let $F_*(z)$ be the maximum of $\widehat\V(p)$ near $m_0\one$ with
+$\overline{\C}(p)=\gamma+z$. For $z=(49/50)t^2>0$ small this is the
+analytic function of $t$ found in~\eqref{eq:arc}. Set
+$F_*(0)=\gamma$. It follows that $F_*$ is strictly decreasing and
+Lipschitz on a sufficiently small interval $[0,z_0]$, with right
+derivative $-33/7$ at zero.
+
+\begin{proof}[Proof of Theorem~\ref{thm:arc}]
+The rooted examples have $\C=\gamma+z$, $\V=F_*(z)$. Suppose the
+assertion fails along a sequence $z\downarrow0$. We can choose weighted
+graphs outside the asserted family with
+$\C\ge\gamma+z$ and $\V\ge F_*(z)$. Then $\e\to0$, so
+\eqref{eq:transfer} applies. Write $z'=\overline{\C}(p)-\gamma$
+for the retained partition. We have $z'\ge z-o(b)$ and $z'\to0$.
+For $z'>0$, the definition gives $\widehat\V(p)\le F_*(z')$.
+When $z'\le0$, Lemma~\ref{lem:local} gives
+$\widehat\V(p)\le\gamma=F_*(0)$ for $\norm v$ small. Hence
+\[
+  F_*(z)\le \V
+       \le F_*(\max\{0,z'\})-\kappa_1(b+M_*)
+       \le F_*(z)+o(b)-\kappa_1(b+M_*).
+\]
+Here the last step uses monotonicity and the Lipschitz bound.
+Eventually $b=M_*=0$, since otherwise the strict saving dominates
+the error. We then have $z'\ge z$, and strict monotonicity forces
+$z'=z$. The graph is a complete blow-up of $H$ and $p$ must attain the
+template maximum. Section~\ref{sec:branch} proves it is one of the
+asserted examples, a contradiction.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+We proved stability in Section~\ref{sec:finish}. To invert the boundary,
+put $r=231/200$. By~\eqref{eq:arc} and Theorem~\ref{thm:arc},
+\[
+       \delta=r t^2-\tfrac14 J_* t^4-\tfrac14 L_*t^5+O(t^6),
+          \qquad \mathcal D(\delta)=a+\tfrac{49}{200}t^2 .
+\]
+Indeed, if a graph had a strictly larger $D$ at this deficit, the
+equality classification in Theorem~\ref{thm:arc} would exclude it.
+Solving the first relation for $t^2$ gives
+\[
+ t^2=\frac{\delta}{r}+\frac{J_*}{4r^3}\delta^2+
+                      \frac{L_*}{4r^{7/2}}\delta^{5/2}+O(\delta^3).
+\]
+This yields~\eqref{eq:round} with $c_*=49L_* /(800r^{7/2})$.
+Finally, for a fixed small $\delta>0$, approach the weighted extremizer
+from smaller positive deficits. Approximate each of those weights by
+rational ones closely enough to keep $S>a-\delta$. Both minima are
+continuous in the weights, so clearing denominators proves the same
+supremum for unweighted graphs.
+\end{proof}
+
+\begin{corollary}[Balanced edit distance]\label{cor:edit}
+If $100\mid n$, every unweighted triangle-free graph on $n$ vertices
+can be changed into a balanced blow-up of $H$ by
+$O(\sqrt{\delta}\,n^2)$ edge edits, where $\delta=a-S$. The exponent $1/2$ is best possible.
+\end{corollary}
+
+\begin{proof}
+By~\eqref{eq:stability} one can edit $O(\delta n^2)$ edges to obtain
+a blow-up with $\norm v^2=O(\delta)$. To equalize its parts, move
+$(n/2)\norm v_1=O(\sqrt\delta\,n)$ vertices, editing only pairs
+incident with a moved vertex. For sharpness use part masses $p=m_0\one+t\alpha$ for small nonzero
+rational $t$, scaling the order to a multiple of 100. By~\eqref{eq:exact}
+and Lemma~\ref{lem:local}, $\delta=(231/200)t^2+O(t^4)$.
+Their normalized degrees are $22/100+2t\alpha_i$ on part $i$.
+Every balanced target has constant normalized degree $22/100$.
+Each edit changes the degrees of only two vertices by one, so at least
+$n^2 |t|\sum_i p_i|\alpha_i|$ edits are needed. This is of order
+$\sqrt\delta\,n^2$.
+\end{proof}
+
+\section{Two spectral consequences}\label{sec:spec}
+
+The same distance controls the examples close to equality in
+the spectral bounds of Cai, Chen and Zhang~\cite{CCZ,CCZadj}.
+We state the implications in the direction that tolerates vertices
+of very small degree.
+
+\begin{corollary}\label{cor:spectral}
+Let $\lambda_+$ and $\lambda_-$ be the largest and smallest eigenvalues
+of $T$ on $L^2(w)$. For every weighted triangle-free graph,
+\[
+      \distH=O(\gamma-q),\qquad
+      \distH=O\bigl(\gamma-\lambda_+-\lambda_-\bigr).
+\]
+For uniform weights these eigenvalues are the usual adjacency
+eigenvalues divided by $n$.
+\end{corollary}
+
+\begin{proof}
+The first assertion follows from $q\le\V$.
+For the second write $m=\lambda_++\lambda_-$, take a nonnegative
+Perron eigenfunction $f$ with $\norm f_{L^2(w)}=1$, and set
+$s=\ip{f}{\one}_w>0$. Put $y_x=w_x f_x/s$. For any unit-vector
+assignment the constant part of its ordered cost at weights $y$
+is $\lambda_+/s^2$. Applying the least-eigenvalue bound to each
+coordinate of $f_xu_x$ shows that the inner-product part is at least
+$\lambda_-/s^2$. Thus $\gamma\ge\V(G,y)\ge m/s^2$ and
+$1-s^2\le(\gamma-m)/\gamma$.
+
+At the original weights, the same coordinate bound and the
+decomposition $\one=sf+(\one-sf)$ give
+\[
+ \V(G,w)\ge\ip{\one}{T\one}_w+\lambda_-
+       \ge m-(\lambda_+-\lambda_-)(1-s^2).
+\]
+Since $\norm T\le1$, we get
+$\e\le(1+2/\gamma)(\gamma-m)$. Apply~\eqref{eq:stability}.
+\end{proof}
+
+\section{A finite example with certified costs}\label{sec:example}
+
+A concrete graph shows why the linear term in~\eqref{eq:round}
+cannot be used on its own. Replace the vertices in the three classes
+$\{x\},N,R$ of $H$ by independent sets of the following sizes, joining
+two sets completely whenever their labels are adjacent.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Root & Neighbors & Remaining vertices\\
+\midrule
+Number of classes & 1 & 22 & 77\\
+Vertices per class & 223 & 293 & 303\\
+\bottomrule
+\end{tabular}
+\end{center}
+This graph has $n=30\,000$ vertices. Its two costs satisfy
+\begin{equation}\label{eq:example}
+ n^2D=31\,502\,450,\qquad
+ 0.03498722863383780<S<0.03498722863383781 .
+\end{equation}
+In particular $D>a+(7/33)(a-S)$. We verify this example directly,
+without assuming it lies in the unspecified neighborhood of the main
+theorems.
+
+\paragraph{Signs.}
+Write $(\xi,\eta,\zeta)=(223,293,303)/n$. For a sign vector $s$ on
+$H$, let $350+k$ be its total number of uncut edges and let $a_1,a_2$
+count its uncut edges from the root to $N$ and from $N$ to $R$.
+Then $s^{\mathsf T}Q_0s=4k$. Every cut in this graph of even degrees
+has even size, so $k=0$ or $k\ge2$. Testing the positive semidefinite
+form of $Q_0$ against $s_x e_x$ and against $s$ restricted to $N$
+and extended by zero gives
+\[
+ |a_1-7|\le\sqrt{8k},\qquad |a_1+a_2-154|\le\sqrt{176k}.
+\]
+Indeed, the mixed products are twice the respective deviations and
+the test vectors have squared $Q_0$ norms 8 and $8\cdot22$.
+Relative to the cost in Figure~\ref{fig:layers}, the excess is
+\[
+ k\zeta^2+(a_1-7)\eta(\xi-\zeta)+(a_1+a_2-154)\zeta(\eta-\zeta).
+\]
+It is strictly positive for $k\ge2$ because
+$2\zeta^2>4\eta(\zeta-\xi)+19\zeta(\zeta-\eta)$ and $\sqrt{352}<19$.
+This proves the first claim in~\eqref{eq:example}.
+
+\paragraph{Vectors.}
+On $8\le s\le8.1$, the matrix $M(s)$ of Lemma~\ref{lem:radial}
+has the 22 displayed null directions. Its diagonal differs from that
+of $Q_0$ by less than one, so its other eigenvalues stay positive.
+The function $\psi_p$ of~\eqref{eq:psi} is strictly convex on the interval
+and its derivative changes from negative to positive, as direct
+substitution shows. At the stationary point take the constant-on-classes
+null vector scaled by $\xi$. To fit the lengths on $N$, append the
+21 null columns arising from an orthonormal basis of $\one^\perp$
+on $N$, with a common scaling. This is possible since their squared
+row norms there are $21/22$ before scaling and $\xi d_0(s)/22<\eta$.
+On $R$ their row norms are constant since each column of $C$ has
+six ones. The derivative argument in Lemma~\ref{lem:radial} gives the
+required length $\zeta$. Thus $4S=p^{\mathsf T}Bp-\min_s\psi_p(s)$ on
+this interval. Bisection with rational endpoints and the tangent bound
+for a convex function give~\eqref{eq:example}. The arithmetic is
+included in \texttt{check\_boundary.py}.
+
+\paragraph{Contributions.}
+Keren Wang selected the problem and directed the project.
+GPT-6.3 Astra, an AI system, developed the arguments, wrote the
+manuscript and carried out the computational checks. The accompanying
+\href{https://github.com/Patr1ck2005/triangle-free-maxcut-stability}{source repository}
+provides the verification code.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{4pt}
+
+\bibitem{BCL}
+J. Balogh, F. C. Clemen and B. Lidick\'y.
+Max cuts in triangle-free graphs.
+\emph{European Conference on Combinatorics, Graph Theory and
+Applications}, 509--514, 2021.
+\doi{10.1007/978-3-030-83823-2_82}.
+
+\bibitem{BCLNV}
+J. Balogh, F. C. Clemen, B. Lidick\'y, S. Norin and J. Volec.
+The spectrum of triangle-free graphs.
+\emph{SIAM J. Discrete Math.} \textbf{37} (2023), 1173--1179.
+\doi{10.1137/22M150767X}.
+
+\bibitem{Brouwer}
+A. E. Brouwer. \emph{Higman--Sims graph}.
+Sections on the group and the Hoffman--Singleton split.
+\url{https://aeb.win.tue.nl/drg/graphs/Higman-Sims.html}.
+
+\bibitem{CCZ}
+D. Cai, Z. Chen and X.-D. Zhang.
+A sharp bound for the least signless Laplacian eigenvalue of
+triangle-free graphs. Preprint, 2026. \arxiv{2610.14503v1}.
+
+\bibitem{CCZrev}
+D. Cai, Z. Chen and X.-D. Zhang.
+Revised manuscript and exact data for~\cite{CCZ}, including the
+finite equality cases.
+\href{https://github.com/Diudiutse/triangle-free-signless-laplacian/tree/a686eab8f50ace7149192f0e349a20d4af6287d3}{GitHub repository, revision \texttt{a686eab8f5}}.
+
+\bibitem{CCZadj}
+D. Cai, Z. Chen and X.-D. Zhang.
+The sum of the largest and smallest adjacency eigenvalues of
+triangle-free graphs. Preprint, 2026. \arxiv{2612.23976v1}.
+
+\bibitem{dLNO}
+L. de Lima, V. Nikiforov and C. Oliveira.
+The clique number and the smallest $Q$-eigenvalue of graphs.
+\emph{Discrete Math.} \textbf{339} (2016), 1744--1752.
+\doi{10.1016/j.disc.2016.02.002}.
+
+\bibitem{FH}
+N. C. Fiala and W. H. Haemers.
+5-chromatic strongly regular graphs.
+\emph{Discrete Math.} \textbf{306} (2006), 3083--3096.
+\doi{10.1016/j.disc.2004.03.023}.
+See also \href{https://research.tilburguniversity.edu/en/publications/16d4bde1-141a-428d-9633-b3aba28e7ebb}{CentER Discussion Paper 2003-45}, Section~8.7.
+
+\bibitem{Gewirtz}
+A. Gewirtz. Graphs with maximal even girth.
+\emph{Canadian Journal of Mathematics} \textbf{21} (1969), 915--934.
+\doi{10.4153/CJM-1969-101-9}.
+
+\bibitem{GW}
+M. X. Goemans and D. P. Williamson.
+Improved approximation algorithms for maximum cut and satisfiability
+problems using semidefinite programming.
+\emph{J. ACM} \textbf{42} (1995), 1115--1145.
+\doi{10.1145/227683.227684}.
+
+\bibitem{Hafner}
+P. R. Hafner. On the graphs of Hoffman--Singleton and Higman--Sims.
+\emph{Electron. J. Combin.} \textbf{11} (2004), R77.
+\doi{10.37236/1830}.
+
+\bibitem{Lovasz}
+L. Lov\'asz. \emph{Large Networks and Graph Limits}.
+American Mathematical Society Colloquium Publications, vol.~60,
+2012. \doi{10.1090/coll/060}.
+
+\bibitem{Pongracz}
+A. Pongr\'acz. Least signless Laplacian eigenvalues in graphs of odd
+girth at least seven. Preprint, 2026.
+\href{https://hexagonmath.org/2611.01315v1}{Hexagon:2611.01315v1}.
+\end{thebibliography}
+\end{document}

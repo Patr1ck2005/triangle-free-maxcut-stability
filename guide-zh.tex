@@ -1,0 +1,126 @@
+% Compile with XeLaTeX. Uses only fonts distributed with TeX Live.
+\documentclass[UTF8,12pt,fontset=fandol,scheme=plain,a4paper]{ctexart}
+\usepackage[margin=24mm,top=25mm,bottom=24mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,tikz,fancyhdr}
+\usepackage{hyperref}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\definecolor{navy}{HTML}{133952}
+\definecolor{teal}{HTML}{00716C}
+\definecolor{warm}{HTML}{B94221}
+\definecolor{subtle}{HTML}{476176}
+\definecolor{fog}{HTML}{EFF5F6}
+\hypersetup{colorlinks=true,urlcolor=teal,
+ pdftitle={给一张图分两组，向量能帮到哪一步？},
+ pdfauthor={Keren Wang and GPT-6.3 Astra},
+ pdfsubject={无三角形图的最大割与半定规划，中文导读}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.26}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{subtle} Keren Wang \quad GPT-6.3 Astra（AI 系统）}
+\fancyhead[R]{\small\color{subtle}研究预印本\quad 中文导读}
+\fancyfoot[L]{\footnotesize\color{subtle}2026 年 12 月 18 日}
+\fancyfoot[R]{\footnotesize\color{subtle}\thepage\quad /\quad 2}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\topic}[1]{\par\vspace{5pt}{\large\bfseries\sffamily\color{teal}#1\par}\vspace{-2pt}}
+\newcommand{\heading}[1]{{\fontsize{21pt}{30pt}\selectfont\sffamily\bfseries\color{navy}#1\par}\vspace{2pt}}
+\newcommand{\key}[1]{{\bfseries\sffamily\color{navy}#1}}
+\newcommand{\note}[1]{\par\begingroup\setlength{\fboxsep}{8pt}
+ \colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\newcommand{\repo}{\href{https://github.com/Patr1ck2005/triangle-free-maxcut-stability}{论文与复核代码}}
+\begin{document}
+
+\heading{给一张图分两组，向量能帮到哪一步？}
+把人看作点，把认识的两个人用一条边连起来。假设没有三个人彼此都认识。现在要把所有人分成两组，希望尽可能多的边跨组。留在同组内的边，就是为了让图变成二分图必须删掉的边。
+
+\topic{一个五边形就能看出两种代价的差别}
+\begin{minipage}[t]{.475\linewidth}
+\centering
+\begin{tikzpicture}[scale=.91]
+  \path[use as bounding box] (-2.3,-1.85) rectangle (2.3,2.2);
+  \foreach \i in {0,1,2,3,4} {
+     \coordinate (v\i) at ({90+72*\i}:1.67);
+  }
+  \draw[navy,line width=1.1pt] (v0)--(v1)--(v2)--(v3)--(v4);
+  \draw[warm,line width=1.65pt,dashed] (v4)--(v0);
+  \foreach \i in {0,2,4} {\fill[teal] (v\i) circle (.15);}
+  \foreach \i in {1,3} {\draw[navy,line width=1.55pt,fill=white] (v\i) circle (.14);}
+  \node[warm,font=\footnotesize] at (1.36,1.68){删 1 条};
+\end{tikzpicture}
+
+\key{真实分组的代价 \(D\)}\par
+\raggedright
+沿五边形交替分组，走一圈回来，至少有一条边的两端在同一组。最少正好删一条。用点数的平方作分母，得到 \(D=1/5^2=0.04\)。
+\end{minipage}\hfill
+\begin{minipage}[t]{.475\linewidth}
+\centering
+\begin{tikzpicture}[scale=.91,>=stealth]
+  \path[use as bounding box] (-2.3,-1.85) rectangle (2.3,2.2);
+  \foreach \i in {0,1,2,3,4} {
+     \coordinate (v\i) at ({90+72*\i}:1.54);
+  }
+  \draw[subtle!60,line width=1pt] (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
+  \foreach \i in {0,1,2,3,4} {
+     \fill[navy] (v\i) circle (.091);
+     \draw[->,teal,line width=1.55pt] (v\i)--++({-10+144*\i}:.76);
+  }
+  \node[teal,font=\small] at (0,-.06){\(144^\circ\)};
+\end{tikzpicture}
+
+\key{向量放宽后的代价 \(S\)}\par
+\raggedright
+每个点选一个单位箭头。两箭头夹角为 \(\theta\) 时，边的代价是 \((1+\cos\theta)/2\)。沿五边形每步转 \(144^\circ\)，五步后回到原方向，得到 \(S\le0.0191\)。
+\end{minipage}
+
+这里除以的是 \(n^2\)，其中 \(n\) 是点数。比如上面的 \(0.04\) 对应五条边中的一条，占实际边数的 \(20\%\)。任意一种真实分组都可以用两个反向箭头表示，所以总有 \(S\le D\)。
+
+\topic{论文找到了哪一段的准确答案}
+从前人的工作可以推出，无三角形图的向量代价 \(S\) 最高能到 \(a=7/200=0.035\)。我们的新问题是，如果只允许 \(S\) 从最高点下降一点，真实分组最多会贵多少？
+
+\note{\key{当 \(S\) 至少为 \(a-\delta\)，且 \(\delta\) 充分小时，}真实分组代价的上确界为
+\[
+ \mathcal D(\delta)=a+\frac{7}{33}\delta+\frac{179200}{1881}\delta^2
+                 +c_*\delta^{5/2}+O(\delta^3),\qquad c_*>0 .
+\]
+\(7/33\) 约为 \(0.2121\)。也就是说，当向量代价从最高点下降很小一步，真实代价最多会上升约这一步的五分之一。后面的项说明了偏离这条直线的程度。}
+
+\topic{和第 58 题还隔着哪一步}
+第 58 题要求点数是 5 的倍数的所有无三角形图都满足 \(D\le0.04\)。论文证明了 \(S\) 充分接近 \(0.035\) 时有 \(D<0.04\)，没有给出这段范围的数值宽度。五边形的 \(D\) 已到 \(0.04\)，\(S\) 却低得多。一般情形仍未解决。
+
+\newpage
+\heading{把三万个点的例子算回一百个点}
+\topic{为什么会出现一个特定的 100 点图}
+Higman–Sims 图里，每个点有 22 个邻居。相邻两点没有共同邻居，不相邻的两个不同点有 6 个共同邻居。把每个点换成一组人，组内不连边，原来相邻的两组之间连满所有边。这样得到的图仍然没有三角形。
+
+\key{稳定性定理}说，向量代价接近最高值时，原图可以分成接近等大的 100 组，组间连边也接近这个规则。论文同时控制了需要改动多少边、各组大小能偏离多少。
+
+\key{极值分类定理}更进一步。允许每个点带权时，能恰好达到那段边界的图，只需在 100 点图中选一个点，分别调整它、它的 22 个邻居和其余 77 个点的权重。被选中的点减重最多。这一方向要把计算做到第五阶才能分辨。
+
+\topic{一个可以逐项核算的例子}
+下面这组整数展示了直线估计会偏差多少。它的两种代价都能直接验证，无须假设它恰好在定理描述的极值曲线上。
+\begin{center}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+ & 选中的点 & 邻居 & 其余点\\
+\midrule
+组数 & 1 & 22 & 77\\
+每组人数 & 223 & 293 & 303\\
+合计人数 & 223 & 6\,446 & 23\,331\\
+\bottomrule
+\end{tabular*}
+\end{center}
+在原来的 100 点图上，最优分组留下的同侧边分成三类，条数分别为 7、147、196。每条边扩成相应两组人数的乘积。论文第 9 节证明，没有别的分法能把总数降得更低。
+\[
+    7(223)(293)+147(293)(303)+196(303)^2
+       =\mathbf{31\,502\,450}.
+\]
+如果每组都是 300 人，最少要删 \(31\,500\,000\) 条边。现在多了 \(2\,450\) 条。向量代价反而从 \(0.035\) 降到约 \(0.03498722863\)。只用第一项斜率估计，会把这次增加量算成约 \(2\,438\) 条，少算约 \(12\) 条。这个例子仍低于原题允许的 \(36\,000\,000\) 条。
+
+\topic{判断结论时，先看这三处}
+\key{论文第 2 页}列出两条主定理和适用范围。\key{第 6 节}说明如何从许多可能的权重变化中挑出唯一的一类。\key{第 9 节}给出上面的整数例子，可以用 \texttt{check\_boundary.py} 复算。
+
+{\small\color{subtle}\repo\quad 公开的是研究预印本。程序已核查有限计算，整篇证明仍待同行审读，也未完成 Lean 形式化。}
+\end{document}
